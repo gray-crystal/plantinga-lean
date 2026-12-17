@@ -1,0 +1,13 @@
+name = "plantinga"
+version = "0.1.0"
+defaultTargets = ["Plantinga"]
+
+# Mathlib is pinned to the Lean 4.36.0 release for possible future extensions.
+# No module in this project imports Mathlib at present.
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842" # v4.36.0
+
+[[lean_lib]]
+name = "Plantinga"
