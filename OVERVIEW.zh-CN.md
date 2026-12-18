@@ -6,6 +6,10 @@
 
 > **声明：** 本工程仅为尝试，可能会有不完备的地方，请各位读者批评指正。
 
+《必然性的本性》第十章简化版（43）把不可超越的伟大等同于处处极大卓越，（44）从卓越单向推出三属性；本工程主定义与迁移定理对应（42）–（45）的组合：极大伟大按（43）展开，属性蕴含取（44）的单向。较早的（34）只要求伟大蕴含处处卓越。`TextualGreatness.lean` 处理《上帝、自由与恶》的弱读法（原始伟大谓词）：证明同一见证处处存在且卓越，并用反例说明原始伟大谓词仍可随世界变化；`necessary_attributes_of_box_entailment` 对应（31）。一般 S5 里的“处处”限于评价世界的可及分量。
+
+`DivinePower.lean` 在同一组世界上解释全知、道德完美和全能，证明了联合 S5 定理。四世界例子用可操作的两个控制输入计算两位主体的不同能力。道义层使用封闭的布尔行动公式，覆盖析取义务、合取禁止以及指定给主体的命题义务；求援反例见 `DisjunctiveDuty.lean`，合取禁止反例见 `DutyClosure.lean`。详见 [全能与自由选择](OMNIPOTENCE.md#5-反事实回应与同一主体的三属性)。
+
 ## 1. 范围与目的
 
 本工程把 Alvin Plantinga 的 S5 模态本体论论证翻译成 Lean 4，并在一族正规模态系统中检查其形式有效性。首要目标是**忠实的形式翻译**：把论证中的自然语言概念、量词、模态词和未明说的假设显式化，并逐步检验由此得到的推理。
@@ -31,7 +35,7 @@
 | 可能世界 | `M.World` 与可及关系 `M.rel` | Kripke 世界。Plantinga 的可能世界是最大可能事态；Kripke 帧是论证模态结构所用的标准抽象。 |
 | 所有可能世界 | 从评价世界可及的世界 | 在单簇全通 S5 帧中等于所有世界；在一般 S5 帧中是 `w` 的等价类；在不要求自反性的系统中不等于所有世界。见 §2.2。 |
 | 实际世界 | 评价世界 `w` | 语言中没有单独的 actuality 算子或指定实际世界的常元。 |
-| 全知、全能、道德完美 | 简单层：原始谓词 `Omniscient`、`Omnipotent`、`MorallyPerfect`；`RichAttributes`：全知、道德完美有内部语义，`Omnipotent` 仍为参数；`Omnipotence`：选定的核心 / 自由选择模型 | 文本近读法只假设 `MaxExc → O ∧ P ∧ M`；双条件读法取 `MaxExc := O ∧ P ∧ M`。`RichAttributes.lean` 另行给出“认知关系包含实际世界 + 知道所有真命题”（由此得到事实性知识）与道义—行动语义；`Omnipotence` 区分 `Omnipotent` 与 `CanGuarantee`，见 [OMNIPOTENCE.md](OMNIPOTENCE.md)。 |
+| 全知、全能、道德完美 | 简单层：原始谓词 `Omniscient`、`Omnipotent`、`MorallyPerfect`；`RichAttributes`：全知、道德完美有内部语义，`Omnipotent` 仍为参数；`Omnipotence`：选定的核心 / 自由选择模型 | 文本近读法只假设 `MaxExc → O ∧ P ∧ M`；双条件读法取 `MaxExc := O ∧ P ∧ M`。`RichAttributes.lean` 另行给出“认知关系包含实际世界 + 知道所有真命题”（由此得到事实性知识）与封闭布尔行动公式加指派命题义务的道德语义；`Omnipotence` 区分 `Omnipotent` 与 `CanGuarantee`，见 [OMNIPOTENCE.md](OMNIPOTENCE.md)。 |
 
 ### 2.2 翻译选择与抽象
 
@@ -42,7 +46,7 @@
 3. **实际存在与 actualist 量化。** 量词作用于评价世界中存在的对象：`GreatExists` 和 `ActualExcellent` 中的 `∃ x` 是 actualist 读法。一阶 Hilbert 系统采用 possibilist 量词加存在谓词 `E!`，实际主义量词通过 `relativize` 翻译接入。
 4. **严肃现实论。** 模式 `MaxExc(w,x) → Exists(w,x)` 是显式假设，不是定义推论。没有它，即使 S5 在变域语义中也会失败（`QF_varyS5`）。简单三属性版本对三个谓词分别施加严肃现实论。
 5. **原子 `G` vs. 定义论读法。** 命题论证把 `G` 当作原子，所以 `P2 := □(G → □G)` 是额外前提。一阶定义论读法中 `G` 是 `GreatExists = ∃x(Exists(x) ∧ □MaxExc(x))`；在严肃现实论下，`GreatExists → □GreatExists` 已经是 S5 和 S4 的定理。两种读法分别形式化，不相互混同。
-6. **属性内容与三属性的两种读法。** 主结果对 `MaxExc` 参数化：换成一元谓词 F，逻辑模式不变。Plantinga 的明确前提是单向的 `MaxExc → O ∧ P ∧ M`（*God, Freedom, and Evil*, pp. 108–112；*The Nature of Necessity*, pp. 214–215），但同一段也允许把相关条件看作定义的后果。`AttributeEntailment.lean` 形式化文本近的单向读法；`Perfections.lean` 形式化更强的定义/双条件读法 `MaxExc := O ∧ P ∧ M`。这两种简单层都不分析属性内部语义；`RichAttributes.lean` 在单独一层中给出全知（事实性知识、所有真命题；伴随认知坍缩）与道德完美（道义—行动语义）的最小分析；全能选定核心 / 自由选择模型在 `Omnipotence.lean` 中实现，见 §4.9，但主线仍把 `Omnipotent` 当作参数。这些层都不在对象语言中引入三个谓词。**极大伟大不是三属性本身**：`MaxGreat = □MaxExc`；单向读法下三属性成立不保证极大卓越（`QF_attrs`），即使取双条件，三属性实际成立也不足以推出 `◇G`（`QF_iffAttrs`）；`◇G` 仍是独立的模态前提。
+6. **属性内容与三属性的两种读法。** 主结果对 `MaxExc` 参数化：换成一元谓词 F，逻辑模式不变。Plantinga 的明确前提是单向的 `MaxExc → O ∧ P ∧ M`（*The Nature of Necessity*（44）），但同一段也允许把相关条件看作定义的后果。`AttributeEntailment.lean` 形式化文本近的单向读法；`Perfections.lean` 形式化更强的定义/双条件读法 `MaxExc := O ∧ P ∧ M`。这两种简单层都不分析属性内部语义；`RichAttributes.lean` 在单独一层中给出全知（事实性知识、所有真命题；伴随认知坍缩）与道德完美（封闭布尔行动公式 + 指派命题义务）的最小分析；全能选定核心 / 自由选择模型在 `Omnipotence.lean` 中实现，见 §4.9，但主线仍把 `Omnipotent` 当作参数。这些层都不在对象语言中引入三个谓词。**极大伟大不是三属性本身**：`MaxGreat = □MaxExc`；单向读法下三属性成立不保证极大卓越（`QF_attrs`），即使取双条件，三属性实际成立也不足以推出 `◇G`（`QF_iffAttrs`）；`◇G` 仍是独立的模态前提。
 7. **“上帝”没有被编码成什么。** 形式化只量化满足某谓词的对象；它不编码专名、必然唯一性、位格、行动者或限定摹状词。结论应在这一抽象层次上阅读。
 
 ### 2.3 Adequacy 标准与非空洞性检查
@@ -274,7 +278,7 @@ RMOABox := (◇¬G ∧ □(G → □G)) → □¬G
 ### 4.9 属性内部语义（全知、道德完美与全能）
 
 - `RichAttributes.lean` 新增认知关系、道义关系和行动谓词；`Omniscient` 定义为“认知关系包含实际世界 + 知道所有真命题”（两者合起来使 `Knows` 成为事实性知识），`omniscient_knows_iff_true` 给出 `Knows ↔ true`，`omniscient_cell_eq` 给出认知坍缩（认知替代集 = 实际世界）。全命题模型的限制与 Plantinga–Grim 交换中的 Cantor 式问题相关，详见 REPORT §4.9。
-- `MorallyPerfect` 定义为“履行所有义务 + 不做错事”；在用于一致性检查的模型中，道义关系序列但不自反（S5 迁移定理本身不以序列性为前提）；`DoesOnlyObligatory` 是更强读法（排除超义务行动），仅作对照。`QF_rich` 是 S5 的一致模型，`QF_notOmni` 与 `QF_notMoral` 分别分离全知与道德完美。
+- `MorallyPerfect` 履行归属于该主体的每项义务：理想世界中义务的所有布尔行动公式，以及显式指派的命题义务；`morallyPerfect_iff_fulfilsObligations` 将其写成 `∀ P, ObligationFor x w P → P w`。行动语言对否定、合取、析取封闭，因此既检查“做 a 或 b”的析取义务（`DisjunctiveDuty.lean`），也检查“不得同时做 a 与 b”的合取禁止（`DutyClosure.lean`，其中两个行动单独都获准）。非行动义务需列入 `Assigned`；若直接对所有世界命题量化，会迫使实际世界与每个理想世界同一。在一致性模型中道义关系序列但不自反（迁移定理本身不以序列性为前提）；`DoesOnlyObligatory` 仅作对照。`QF_rich` 是 S5 的一致模型，`QF_notOmni` 与 `QF_notMoral` 分别分离全知与道德完美。
 - 全能选定核心 / 自由选择模型（`Omnipotence.lean`）：`Omnipotent` 能强现实化每个可行核心；`CanGuarantee` 另外要求选出一个核心使所有相容自由选择都满足命题；`I_Omnipotent` 是保证读法的 I-omnipotence。`boolModel_omnipotent_and_not_I_Omnipotent` 证明 `Possible(alwaysRight) ∧ Omnipotent ∧ ¬CanGuarantee` 且 `¬I_Omnipotent`；`I_Omnipotent_imp_Omnipotent` 成立但反方向失败（`omnipotent_not_imp_I_Omnipotent`）。拒绝 I-omnipotence 的理据见 Plantinga 对 Basingers 的回应；详见 [OMNIPOTENCE.md](OMNIPOTENCE.md)。
 - S5 迁移：`S5_PossibleGreat_imp_actualAttributes` 与 `S5_PossibleGreat_imp_boxAttributes`；S4 反模型 `S4_bare_MOA_invalid` 仍成立。主线 `Omnipotent` 仍是原始参数，核心 / 自由选择模型是独立的选定语义层。
 
@@ -287,9 +291,9 @@ lake build
 .\verify.cmd
 ```
 
-当前构建为 74 jobs。`Verify.ps1` 依次构建、运行 `Audit.lean`（`#print axioms`）、扫描 `sorry`/`admit`、打印关键定理签名。审计只出现 Lean 标准公理 `propext`、`Classical.choice`、`Quot.sound`；若干定理不依赖任何公理；没有自定义公理。
+当前构建为 82 jobs。`Verify.ps1` 依次构建、运行 `Audit.lean`（`#print axioms`）、扫描 `sorry`/`admit`、打印关键定理签名。审计只出现 Lean 标准公理 `propext`、`Classical.choice`、`Quot.sound`；若干定理不依赖任何公理；没有自定义公理。
 
-形式化模块不导入 Mathlib。Lake 配置固定 Mathlib v4.36.0 供未来可能的扩展使用，并复用本地包；当前未使用。实际好处是依赖面小、可离线复现、开发自包含。这不是逻辑信任基的差别：导入 Mathlib 不会改变 Lean 内核或标准公理。同样，“无 `sorry`”与 `#print axioms` 只证明相对于定义的证明完整性，不证明定义是对自然语言的 adequate 翻译；所以 §2 的翻译规格与 §4.5 的非空洞性检查必须分开理解。
+工程只依赖 Lean 核心库与 `Init`；Lake manifest 不含任何外部包。实际好处是依赖面小、可离线复现、开发自包含。这不是逻辑信任基的差别：导入 Mathlib 不会改变 Lean 内核或标准公理。同样，“无 `sorry`”与 `#print axioms` 只证明相对于定义的证明完整性，不证明定义是对自然语言的 adequate 翻译；所以 §2 的翻译规格与 §4.5 的非空洞性检查必须分开理解。
 
 ## 6. 边界与后续工作
 
@@ -304,7 +308,7 @@ lake build
 
 **翻译阶段**
 
-7. **属性内部语义部分完成。** 主开发仍把极大卓越当作谓词参数；`AttributeEntailment.lean`（单向）与 `Perfections.lean`（双条件）是两个简单属性层。`RichAttributes.lean` 在不替换主线的前提下，对全知与道德完美给出最小语义分析；全能选定核心 / 自由选择模型在 `Omnipotence.lean` 中实现，但仍是独立的语义模型，主线 `Omnipotent` 仍为参数。对象语言仍只有一个“卓越”谓词，没有三个独立谓词符号；属性的完整哲学分析（欲望/品格/能动性、de se/de re 知识、全能的时间/历史/反事实语义）未完成。
+7. **属性内部语义部分完成。** 主开发仍把极大卓越当作谓词参数；`AttributeEntailment.lean`（单向）与 `Perfections.lean`（双条件）是两个简单属性层。`RichAttributes.lean` 在不替换主线的前提下，对全知与道德完美给出最小语义分析；道德完美用封闭布尔行动公式加指派命题义务，不覆盖未指派的非行动义务。全能选定核心 / 自由选择模型在 `Omnipotence.lean` 中实现，并由 `DivinePower.lean` 实例化到三属性联合帧。对象语言仍只有一个“卓越”谓词，没有三个独立谓词符号；属性的完整哲学分析（欲望/品格/能动性、de se/de re 知识、全能的时间与历史语义）未完成。
 8. **更多自然语言内容**：本工程不形式化自由意志辩护、恶的问题、Plantinga 更广的必然性理论、神的位格/唯一性，也不形式化其他本体论论证。
 
 ## 7. 项目地图与阅读入口
@@ -323,6 +327,10 @@ Plantinga/Modal/
   AttributeEntailment              文本近单向读法：MaxExc → O∧P∧M，反模型与模型分离
   RichAttributes                   全知与道德完美内部语义、S5 迁移、模型与反例
   Omnipotence                      全能的选定模型：核心 / 自由选择、Possible / CanGuarantee / I_Omnipotent
+  DivinePower                      全能、全知与道德完美的联合 S5 模型
+  DisjunctiveDuty                  逐行动检查漏掉析取义务的反例
+  DutyClosure                      两个行动各自获准、但同时做二者被禁止的反例
+  TextualGreatness                 原始伟大谓词的弱 GF&E 读法与反模型
   Hilbert, Enumeration, Canonical  Hilbert 系统、枚举、极大一致集
   Completeness                     九个核心系统的完全性
   FrameCorrespondence              公理 ↔ 框架条件

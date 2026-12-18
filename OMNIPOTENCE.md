@@ -2,7 +2,7 @@
 
 > **声明：** 本工程仅为尝试，可能会有不完备的地方，请各位读者批评指正。
 
-> **状态：** 路线 3（核心 / 自由选择两层模型）已选定，并在 [`Plantinga/Modal/Omnipotence.lean`](Plantinga/Modal/Omnipotence.lean) 中实现。这里的“3”指此前设计笔记“三条路线”中的第 3 条，即核心 / 自由选择模型。主 S5 迁移仍把 `RichAttributes.Omnipotent` 当作原始参数；`Omnipotence.lean` 是独立的选定全能语义模型，不替换主线。`CanGuarantee` **不是** `Omnipotent` 的定义，也不是“弱现实化”的定义。
+> 基础定义在 [Omnipotence.lean](Plantinga/Modal/Omnipotence.lean)。反事实回应、按世界解释的全能、S5 联合定理与四世界例子在 [DivinePower.lean](Plantinga/Modal/DivinePower.lean)。
 
 本工程的定位是**翻译与形式化**：只要求在形式上把所选结构表达准确，不主张它在现实中可实现，也不主张它是 Plantinga 全部神学或形而上学立场的唯一读法。
 
@@ -111,22 +111,31 @@ omnipotent_not_imp_I_Omnipotent :
 ## 4. 边界
 
 * `Core` / `Choice` / `Compat` / `CanStrongCore` 都是模型参数；本工程没有给出从自然语言中独立识别“哪些是核心、哪些是自由选择”的判据。`Core` 不能被循环地定义为“上帝控制的东西”。
-* 模型是**非时态**的。没有形式化时间、历史/初始片段（`S(W,t)`）、反事实依赖、跨世界堕落（TWD）、自由意志辩护的完整论证，或“上帝能否作恶”“上帝是否有自由”等规范性问题。
-* 模型没有与 `MorallyPerfect` 连接；上帝自己的自由与道德完美之间的关系未形式化。
+* 模型是**非时态**的。没有形式化时间、历史/初始片段（`S(W,t)`）、跨世界堕落（TWD）、自由意志辩护的完整论证，或“上帝能否作恶”“上帝是否有自由”等规范性问题。
+* 联合模型在同一主体上检验了全能与道德义务。主体的动机、德性和自身的自由仍需额外结构。
 * `CanGuarantee` 不是“弱现实化”：一个世界可以被弱现实化（核心被强现实化，实际自由选择随之发生），但上帝不能保证所有相容选择都使某个命题成立。`CanGuarantee` 的失败也不等于“不全能”；它只表示不能确保所有自由选择都符合某命题。
 * `I_Omnipotent` 只是保证读法，不是“can bring about”的唯一形式化；因此 `boolModel` 反驳的是这个读法，不是所有可能的 I-omnipotence 形式化。
 * 这个模型不是对全能的一般分析，也不是 Plantinga 本人写下的定义；它只是本工程选定的、与自由意志辩护结构对应的形式模型。
 * 审计：纯语义引理和 `boolModel` 的多数事实不依赖公理；`boolModel_not_canGuaranteeAlwaysRight`、`boolModel_not_I_Omnipotent`、`boolModel_omnipotent_and_not_I_Omnipotent`、`omnipotent_not_imp_I_Omnipotent` 依赖 `propext`。完整结果可在项目根目录运行 `.\verify.cmd` 查看。
 
-## 5. 与主论证的关系
+## 5. 反事实回应与同一主体的三属性
 
-`RichAttributes.Frame` 中的 `Omnipotent : World → Being → Prop` 仍是原始谓词；`RichAttributes.AttributeEntailment` 仍只假设
+给定评价世界 `w` 和可行核心 `c`，`Responses.would` 指定“若施加这个核心，受造者会作出的回应”。它必须与核心相容。在实际核心上，它必须与实际回应一致。每个前件取一个确定回应是本模型的选择。受造者的其他相容选择仍出现在可能世界中。能否强实现核心由主体的能力关系决定，指定回应不算作该主体的行动。
 
-```text
-MaxExc w x → Omniscient x w ∧ Omnipotent w x ∧ MorallyPerfect x w
-```
+| 要问的问题 | Lean 中的判据 |
+|---|---|
+| 主体在这里是否全能？ | 对每个至少有一个相容回应的核心，都有能力强实现它。等价地，每个可行核心本身都能保证出现，见 `omnipotent_iff_guarantees_cores`。 |
+| 主体能否保证结果 P？ | 有一种能施加的可行核心，其所有相容回应均满足 P。 |
+| 主体能否弱实现 P？ | 有一种能施加的可行核心，给定评价世界的反事实回应使 P 成立。 |
+| 一个完整世界能否弱实现？ | 能施加该世界的核心，且该核心会引出的回应正好等于目标世界的回应。见 `weak_world_iff`。 |
 
-`S5_PossibleGreat_imp_actualAttributes` 对这个参数化解释成立。`Omnipotence.lean` 不修改 `RichAttributes` 的帧、`AttributeEntailment` 或主 S5 定理，因此主论证的有效性不依赖本模型的具体细节。若要把核心 / 自由选择模型嵌入主论证的完整语义，需要另行构造包含 `MaxExc`、模态关系与属性语义的联合帧；本工程没有声称做了这个联合构造，也不声称本模型是 `Omnipotent` 的唯一解释。
+`guarantee_implies_weak` 和 `weak_implies_possible` 给出两个方向。两个逆向推论都在同一个四世界反例中失败。把两个核心读成两种可设置的环境，把两种回应读成某位受造者的两个选项。具体例子给每位主体一个布尔控制输入。第一位能用两个输入分别设置两个环境，第二位的两个输入都只能设置第一个环境。环境是否可行只由相容关系决定。
+
+在“第一个环境、回应为否”的评价世界，保持环境时回应仍为否，切换环境时回应会为是。第一位主体因此可以弱实现“回应为是”。每个环境也都相容于回应为否，所以这个结果无法保证。“第二个环境、回应为否”本身是四个可能世界之一，却无法从给定世界弱实现。见 `Example.separation`。反事实表是一项模型假设；定理说明该种情形相容。
+
+`AttributeData.frame` 把核心与相容回应组成的世界直接用于知识、义务、极大卓越与 S5。能力可以随评价世界变化。核心模型的可能性量化所有相容世界；当评价世界可及它们全部时，`possible_iff_diamond` 证明它与模态可能性一致。四世界例子满足这一条件。`S5_possibleGreat_to_joint_attributes` 的结论给出同一个体，它在每个可及世界存在、全知、能强实现每个可行核心，并且履行义务。`Example.joint_model` 在这四个世界验证前提和结论。能力较弱者在反例世界还遗漏了应做的援助。这里的援助义务属于行动主体，受造者的自由回应属于另一坐标。
+
+解释能力时首先要说明哪些事态算作环境干预、哪些结果还取决于受造者，并给出主体可用的操作。由这些操作计算出的能力可以覆盖或遗漏一个可行核心。仅凭该框架无法从自然语言判定任何现实事态属于哪一类。这里采用的是一个非时态的、反事实回应确定的模型。普兰丁格讨论强弱现实化见《必然性的本性》第九章，对自由行动与全能关系的说明见下列 1981 年答辩。
 
 ## 6. 未选路线与背景
 

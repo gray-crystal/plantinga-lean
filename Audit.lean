@@ -283,9 +283,11 @@ open Plantinga.Modal.Nonvacuity
 #print axioms Plantinga.Modal.RichAttributes.omniscient_cell_eq
 #print axioms Plantinga.Modal.RichAttributes.omniscient_of_knows_all_true
 #print axioms Plantinga.Modal.RichAttributes.obligatory_imp_permitted
-#print axioms Plantinga.Modal.RichAttributes.doesOnlyObligatory_implies_morallyPerfect
+#print axioms Plantinga.Modal.RichAttributes.morallyPerfect_iff_fulfilsObligations
 #print axioms Plantinga.Modal.RichAttributes.morallyPerfect_no_forbidden_action
+#print axioms Plantinga.Modal.RichAttributes.morallyPerfect_actions_permitted
 #print axioms Plantinga.Modal.RichAttributes.moralIntegrity_imp_morallyPerfect
+#print axioms Plantinga.Modal.RichAttributes.morallyPerfect_of_constant_action_profile
 #print axioms Plantinga.Modal.RichAttributes.morallyPerfect_of_does_everything
 #print axioms Plantinga.Modal.RichAttributes.S5_PossibleGreat_imp_actualAttributes
 #print axioms Plantinga.Modal.RichAttributes.S5_PossibleGreat_imp_boxAttributes
@@ -325,3 +327,23 @@ open Plantinga.Modal.Nonvacuity
 #print axioms Plantinga.Modal.Omnipotence.boolModel_not_I_Omnipotent
 #print axioms Plantinga.Modal.Omnipotence.boolModel_omnipotent_and_not_I_Omnipotent
 #print axioms Plantinga.Modal.Omnipotence.omnipotent_not_imp_I_Omnipotent
+
+#print axioms Plantinga.Modal.TextualGreatness.possibleGreat_to_actualExcellence
+#print axioms Plantinga.Modal.TextualGreatness.possibleGreat_to_necessaryExcellence
+#print axioms Plantinga.Modal.TextualGreatness.primitiveGreat_countermodel
+#print axioms Plantinga.Modal.TextualGreatness.necessary_attributes_of_box_entailment
+#print axioms Plantinga.Modal.RichAttributes.does_single_obligation
+#print axioms Plantinga.Modal.RichAttributes.DisjunctiveDuty.missed_disjunctive_duty
+#print axioms Plantinga.Modal.RichAttributes.DutyClosure.closure_catches_conjunctive_prohibition
+#print axioms Plantinga.Modal.RichAttributes.DutyClosure.not_morallyPerfect
+#print axioms Plantinga.Modal.Omnipotence.CoreChoiceModel.omnipotent_iff_guarantees_cores
+#print axioms Plantinga.Modal.Omnipotence.CoreChoiceModel.guarantee_implies_weak
+#print axioms Plantinga.Modal.Omnipotence.CoreChoiceModel.weak_implies_possible
+#print axioms Plantinga.Modal.Omnipotence.CoreChoiceModel.weak_world_iff
+#print axioms Plantinga.Modal.Omnipotence.S5_possibleGreat_to_joint_attributes
+#print axioms Plantinga.Modal.Omnipotence.Example.joint_model
+#print axioms Plantinga.Modal.Omnipotence.possible_iff_diamond
+#print axioms Plantinga.Modal.Omnipotence.Example.separation
+#print axioms Plantinga.Modal.Omnipotence.Example.limited_not_omnipotent
+#print axioms Plantinga.Modal.Omnipotence.Example.limited_misses_duty
+#print axioms Plantinga.Modal.RichAttributes.omniscient_iff_content

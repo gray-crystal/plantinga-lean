@@ -15,9 +15,9 @@
 7. **边界**：Lean 证明的是条件句 `(框架条件) → (语义假设) → (前提) → (结论)` 的有效性，不证明可能性前提 `◇∃x MaxGreat(x)`，不证明 S5 是形而上学模态的正确逻辑，也不主张 Kripke 语义穷尽了 Plantinga 的全部形而上学。**一阶完全性**按标准结果引用，不在本工程内形式化（§9.7）；**GL 完全性**未形式化；十个扩展系统只做命题层。
 8. **属性展开（可选技术变体，§4.6）**：主结果对 `MaxExc` 参数化。文本近读法只假设 `MaxExc → O ∧ P ∧ M`（`AttributeEntailment.lean`）；定义/双条件读法直接取 `MaxExc := O ∧ P ∧ M`（`Perfections.lean`）。前者足以迁移 S5 结果并推出实际/可及世界上的三属性，且不假设逆方向；`QF_attrs` 显示三属性可成立而 `MaxExc` 假，故单向读法不使三属性成为极大卓越的充分条件。即使取双条件，三属性在某世界实际成立也不足以推出 `◇G`（`QF_iffAttrs`），因为极大伟大还要求跨世界的必然结构。对象语言仍只有一个“卓越”谓词。
 9. **读法敏感性的边界（附录 A，非主线）**：在主定义中 `MaxGreat` 只量化可及世界。局部 actual-inclusive 变体（`MaxGreatIncl`）只强化极大伟大，不改变 `□`/`◇`；它在自反系统与 `KB4` 的相关结论上保持等价，但**不是**统一的“所有世界”语义，也不保证非自反世界中的“实际存在 ⇒ 可能”：`QF_dead` 满足 `GreatExistsIncl` 却不满足 `PossibleGreatIncl`（`greatExistsIncl_not_imp_possibleGreatIncl`）。K5/KD45 常域下 `PossibleGreat → GreatExists` 由 ✓ 变为 ✗（`K5_actualInclusive_greatExists_invalid`、`KD45_actualInclusive_greatExists_invalid`），说明该正结果依赖读法。K5/KD45 家族的第一阶对照已整体移出主线表，降为附录 A；不作为“已解决”的读法方案。
-10. **属性内部语义（§4.9）**：`RichAttributes.lean` 在不改变主论证的前提下，把全知分析为“包含实际世界的认知关系 + 知道所有真命题”（`Omniscient`，由此得到事实性知识），并证明全知者的认知替代集坍缩为单点（`omniscient_cell_eq`）；把道德完美分析为“履行所有义务且不做错事”（`MorallyPerfect`），使用独立于模态关系的道义关系（在用于一致性检查的模型中设为序列且非自反），并允许超义务行动。全能选定**核心 / 自由选择**模型（`Omnipotence.lean`，`OMNIPOTENCE.md` 路线 3）：`Omnipotent` 能强现实化每个可行核心，`CanGuarantee` 表示能选出一个核心并保证所有相容自由选择都满足命题；`boolModel` 证明 `Possible(alwaysRight) ∧ Omnipotent ∧ ¬CanGuarantee`，且保证读法的 `I_Omnipotent` 不成立；一般地 `I_Omnipotent → Omnipotent` 但反方向失败。该模型是独立的选定语义层，主 S5 迁移中的 `Omnipotent` 仍为原始参数；S5 主推理在富语义下仍有效（`S5_PossibleGreat_imp_actualAttributes`、`S5_PossibleGreat_imp_boxAttributes`），S4 反模型保持。
+10. **属性内部语义（§4.9）**：`RichAttributes.lean` 在不改变主论证的前提下，把全知分析为“包含实际世界的认知关系 + 知道所有真命题”（`Omniscient`，由此得到事实性知识），并证明全知者的认知替代集坍缩为单点（`omniscient_cell_eq`）；把道德完美分析为“归属于该主体的每项义务均被履行”（`MorallyPerfect`），其义务内容由对否定/合取/析取封闭的布尔行动公式以及显式指派命题组成，使用独立于模态关系的道义关系（在用于一致性检查的模型中设为序列且非自反），并允许超义务行动；析取义务与合取禁止的闭合性反例分别见 `DisjunctiveDuty.lean`、`DutyClosure.lean`。全能选定**核心 / 自由选择**模型（`Omnipotence.lean`，`OMNIPOTENCE.md` 路线 3）：`Omnipotent` 能强现实化每个可行核心，`CanGuarantee` 表示能选出一个核心并保证所有相容自由选择都满足命题；`boolModel` 证明 `Possible(alwaysRight) ∧ Omnipotent ∧ ¬CanGuarantee`，且保证读法的 `I_Omnipotent` 不成立；一般地 `I_Omnipotent → Omnipotent` 但反方向失败。该模型是独立的选定语义层，主 S5 迁移中的 `Omnipotent` 仍为原始参数；S5 主推理在富语义下仍有效（`S5_PossibleGreat_imp_actualAttributes`、`S5_PossibleGreat_imp_boxAttributes`），S4 反模型保持。
 
-形式化模块本身只使用 Lean 核心库，不导入 Mathlib；Lake 工程虽固定了 Mathlib v4.36.0 依赖，但当前没有任何形式化模块 `import Mathlib`。`lake build` 全绿，审计只显示 Lean 标准公理，没有 `sorry`，没有用户自定义公理。
+形式化模块只使用 Lean 核心库与 `Init`；Lake manifest 不含任何外部包，全新克隆无需解析或下载 Mathlib 等依赖。`lake build` 全绿，审计只显示 Lean 标准公理，没有 `sorry`，没有用户自定义公理。
 
 ---
 
@@ -32,16 +32,25 @@ Plantinga 在 *The Nature of Necessity* (1974) 和 *God, Freedom, and Evil* (Har
 - **极大卓越**（maximal excellence）：一个存在者在世界 `w` 中的卓越达到最大；按常见重构，这包含（或被定义为）全知、全能、道德完美。严格按 Plantinga 的论证原文，三属性是极大卓越的**必要内容**（见下）；把它直接等同于三属性合取是更强的定义读法。
 - **极大伟大**（maximal greatness）：一个存在者在所有可能世界中都具有极大卓越；用模态语言说，就是“必然地极大卓越”。
 
-**文本上的一个细节。** Plantinga 在 *God, Freedom, and Evil* 的论证中把这两条表述为单向条件：
+**文本版本：主定义对应哪一处。** 需要区分 Plantinga 的两处表述。*The Nature of Necessity* (1974) 第十章简化版给出的组合是：
 
-> (27) A being has maximal greatness in a given world only if it has maximal excellence in every world.
+> (42) There is a possible world in which maximal greatness is exemplified.
 >
-> (28) A being has maximal excellence in a given world only if it has omniscience, omnipotence, and moral perfection in that world.
+> (43) A being has maximal greatness in a given world if and only if it has maximal excellence in every world.
+>
+> (44) A being has maximal excellence in a given world only if it has omniscience, omnipotence, and moral perfection in that world.
+>
+> (45) If a being has maximal excellence in every world, then it has maximal greatness in every world.
 
-（见 *God, Freedom, and Evil*, pp. 108–112；亦见 *The Nature of Necessity*, pp. 214–215 的 “Maximal excellence entails omniscience, omnipotence, and moral perfection”。）同一节又说，可以把 (27)、(28) 视为某个定义的后果。本工程主定义沿用标准重构，把 (27) 作为极大伟大的定义性展开：`MaxGreat := □MaxExc`；若坚持 (27) 也只有单向，则文本直接给出的是“极大卓越在每个世界”，而不是把跨世界极大卓越等同于极大伟大。这里的两种可选读法针对的是**极大卓越与三属性的关系**：
+本工程主定理的组合更接近 **(42)–(45)**：极大伟大按 (43) 的定义性展开取 `MaxGreat := □MaxExc`，而三属性在 (44) 中只取单向 `MaxExc → O ∧ P ∧ M`（`AttributeEntailment`）。因此主版本不是把 GF&E 的弱读法当作字面直译；准确地说，是采用 NN 简化版的跨世界双条件，同时保留 (44) 的单向属性蕴含。
 
-* **文本近读法（单向）**：`MaxExc` 是独立概念，只有 `MaxExc → O ∧ P ∧ M`；
-* **定义/双条件读法**：`MaxExc := O ∧ P ∧ M`，这更强，但常见于标准重构。
+另一方面，*God, Freedom, and Evil* (1974), pp. 108–112 的 (27)–(31) 使用原始伟大谓词：它单向蕴含处处极大卓越（(30) 一带），极大卓越再单向蕴含每个世界的三属性（(31) 带有 `□`）。在这个更弱的版本下，从 `◇∃x Great(x)` 只能推出每个可及世界有一个对象具有三属性，不能推出**原始** `Great` 或 `MaxExc` 在评价世界被实例化。`TextualGreatness.lean` 形式化了这一弱读法：`possibleGreat_to_necessaryExcellence` 是弱的正面结果，`primitiveGreat_countermodel` 证明从该弱前提推不出原始 `Great` 的实际实例化。`necessary_attributes_of_box_entailment` 则记录 (31) 在可及 S5 分量上需要把三属性归于同一个见证者。
+
+因此本工程区分三个层次：
+
+* **主定义（NN (42)–(45) 简化版）**：`MaxGreat := □MaxExc`；`AttributeEntailment` 为 `MaxExc → O ∧ P ∧ M`；
+* **GF&E 弱读法（`TextualGreatness.lean`）**：原始 `Great` 只单向蕴含 `□MaxExc`；弱版本推不出原始 `Great` 的实际实例化；
+* **属性读法（§4.6、§4.9）**：`MaxExc` 与三属性的关系另有“文本近单向”与“定义/双条件”两种变体。
 
 无论取哪一种，**极大伟大都不是 O/P/M 三属性的合取本身**：`MaxGreat = □MaxExc`，它把“极大卓越”与跨世界的必然性结构结合起来。本工程主线把 `MaxExc` 当作谓词参数；两种属性读法在 §4.6 分别形式化。
 
@@ -151,8 +160,12 @@ Plantinga/Modal/
   QuantifiedCountermodels.lean          -- 一阶层反模型
   Perfections.lean                      -- 定义/双条件读法：极大卓越的三属性展开与旧结果迁移
   AttributeEntailment.lean              -- 文本近的单向读法：MaxExc → O∧P∧M，属性反模型与模型分离
-  RichAttributes.lean                   -- 富语义层：全知、道德完美、S5 迁移与分离模型
+  RichAttributes.lean                   -- 富语义层：全知、道德完美（布尔行动公式闭合）、S5 迁移与分离模型
   Omnipotence.lean                      -- 全能的选定模型：核心 / 自由选择、Possible / CanGuarantee / I_Omnipotent
+  DivinePower.lean                      -- 在全能模型世界上联合解释全知、道德完美与全能，并证明联合 S5 定理
+  DisjunctiveDuty.lean                  -- 反例：逐行动检查会漏掉“做 a 或 b”的析取义务
+  DutyClosure.lean                      -- 反例：两个行动各自获准但同时做二者被禁止；闭合公式捕获该违反
+  TextualGreatness.lean                 -- GF&E 弱读法（原始伟大谓词）的 S5 后果与反模型
   Hilbert.lean                          -- Hilbert 证明系统、可靠性、S5 句法推导
   FrameCorrespondence.lean              -- 公理模式 ↔ 框架条件（反方向）
   Enumeration.lean                      -- 公式枚举（Enumerable）
@@ -539,7 +552,7 @@ def Omniscient (M : Frame Being) (x : Being) (w : M.World) : Prop :=
 
 此外，这里只形式化了“命题知识”的 extent；没有单独的 `Believes` 算子，因此 Plantinga 的“believes no false propositions”只通过知识的事实性间接体现，并没有独立建模。`de se`、`de re`、时态知识、知识的多主体嵌套以及 Grim 的 Cantor 式“所有真命题”问题都没有被解决。把命题取为 `World → Prop` 是模型内的技术选择，不是对“所有命题”的本体论承诺。
 
-**道德完美（行动—道义语义）。** 新增独立于 `rel` 的道义关系 `deon : World → World → Prop`。在用于模型与一致性检查的富语义帧中，它被设为**序列**（每个世界有至少一个道义替代）但**不自反**；`DeonticSerial` 是单独谓词，S5 迁移定理本身并不把序列性作为前提。定义
+**道德完美（行动公式与指派义务）。** 新增独立于 `rel` 的道义关系 `deon : World → World → Prop`。在用于模型与一致性检查的富语义帧中，它被设为**序列**（每个世界有至少一个道义替代）但**不自反**；`DeonticSerial` 是单独谓词，S5 迁移定理本身并不把序列性作为前提。定义
 
 ```lean
 def Obligatory (M) (w) (P : M.World → Prop) : Prop :=
@@ -552,19 +565,53 @@ def Forbidden (M) (w) (P : M.World → Prop) : Prop :=
 
 行动是显式的类型 `Action`；`Does x w a` 表示 `x` 在 `w` 执行行动 `a`。道义算子作用于命题“`x` 执行 `a`”，而不是直接作用于行动本身。直接写 `E_g φ → O φ` 会把“上帝做 φ”和“φ 是义务”混在一个类型里；或者若把 `O` 读到行动上，就缺少“谁做”的维度。这里用 `Obligatory w (fun v => Does x v a)` 显式表达“x 做 a 是义务”。
 
-采用的极小读法是：
+只检查单个行动或行动集合 `DoesAny x A` 不够。一个析取义务“做 `a` 或 `b`”在 `a`、`b` 单独都不是义务时会被漏掉；一个合取禁止“不得同时做 `a` 与 `b`”在二者分别获准时也会被漏掉。为此，`RichAttributes.lean` 引入对**布尔行动公式**的闭合：
 
 ```lean
-def MorallyPerfect (M) (x) (w) : Prop :=
-  (∀ a, Obligatory M w (fun v => M.Does x v a) → M.Does x w a)  -- 履行所有义务
-  ∧ (∀ a, M.Does x w a → Permitted M w (fun v => M.Does x v a)) -- 不做任何错事
+inductive ActFormula (Action : Type) : Type
+  | any : (Action → Prop) → ActFormula Action
+  | neg : ActFormula Action → ActFormula Action
+  | conj : ActFormula Action → ActFormula Action → ActFormula Action
+  | disj : ActFormula Action → ActFormula Action → ActFormula Action
+
+def Sat (M) (x) (w) : ActFormula M.Action → Prop
+  | .any A => DoesAny M x A w
+  | .neg φ => ¬ Sat M x w φ
+  | .conj φ ψ => Sat M x w φ ∧ Sat M x w ψ
+  | .disj φ ψ => Sat M x w φ ∨ Sat M x w ψ
+
+def ObligatoryAct (M) (x) (w) (φ) := ∀ v, M.deon w v → Sat M x v φ
+
+def ObligationFor (M) (x) (w) (P : M.World → Prop) : Prop :=
+  (∃ φ, P = (fun v => Sat M x v φ) ∧ ObligatoryAct M x w φ) ∨ M.Assigned x w P
+
+def DoesAllObligations (M) (x) (w) : Prop :=
+  (∀ φ, ObligatoryAct M x w φ → Sat M x w φ) ∧
+  (∀ p, M.Assigned x w p → p w)
+
+def MorallyPerfect (M) (x) (w) : Prop := DoesAllObligations M x w
 ```
 
-它允许**超义务行动**（supererogation）：不要求每个已做行动都是义务。相比之下，`DoesOnlyObligatory`（每个已做行动都是义务）更强，会排除超义务行动；项目把它作为对照定义保留，而不作为 `MorallyPerfect` 的定义。`morallyPerfect_no_forbidden_action` 证明道德完美者不做被禁止的行动；`doesOnlyObligatory_implies_morallyPerfect` 证明在序列道义帧中更强的读法蕴含本读法。
+`morallyPerfect_iff_fulfilsObligations` 证明
+
+```lean
+MorallyPerfect M x w ↔ ∀ P : M.World → Prop, ObligationFor M x w P → P w
+```
+
+即道德完美**字面上就是**“归属于 `x` 的每项义务内容在 `w` 成立”。义务内容有两大类：理想世界中成立的布尔行动公式（`ObligatoryAct`），以及显式指派给 `x` 的命题义务（`Assigned`）。`DoesOnlyPermitted` 与“不做错事”不再是独立合取项，而是定理：`morallyPerfect_no_forbidden_action` 与 `morallyPerfect_actions_permitted` 从行动公式 `¬a` 和上述等价推出。
+
+归属是通过公式中的行动主体 `x` 和 `Assigned x w` 实现的：`ObligatoryAct x` 只谈 `x` 自己的行动，`ObligationFor x` 也只收集属于 `x` 的内容。道义可及关系 `deon` 本身仍是世界层面的（所有主体共享同一组理想世界）；如果需要的不是“共同理想世界 + 各主体自己的行动”，而是每个主体一组独立的理想世界，就应把 `deon` 扩展为带主体索引的 `deonFor`。本工程没有做这个扩展，这一点与“非行动义务需列入 `Assigned`”一并构成当前语义的边界。
+
+**为什么不对所有世界命题量化。** 若把 `MorallyPerfect` 写成 `∀ P : World → Prop, Obligatory w P → P w`，则只要理想世界 `v ≠ w`，取 `P := (· = v)`（或“属于理想世界集合”的析取）就会得到 `Obligatory P` 但 `P w` 为假；这会迫使实际世界与每个理想世界完全相同，从而把“履行义务”和“占据理想世界”混为一谈。行动公式与显式指派义务避免了这一坍缩。代价是明确的：非行动义务只有在列入 `Assigned` 时才被检查。
+
+**两个闭合性反例。** `DisjunctiveDuty.lean` 中，实际世界只做日常行动，两个理想世界分别求援（`call` / `fetch`）；“求援”作为析取义务成立，旧的逐行动检查会通过，但新定义拒绝 `MorallyPerfect`（`missed_disjunctive_duty`）。`DutyClosure.lean` 中，实际世界同时 `call` 与 `fetch`，两个理想世界分别只做其中之一；`call` 与 `fetch` 各自获准，但“不得同时做二者”是义务，新定义下实际世界不是道德完美（`closure_catches_conjunctive_prohibition`、`not_morallyPerfect`）。
+
+它允许**超义务行动**（supererogation）：不要求每个已做行动都是义务。`DoesOnlyObligatory`（每个已做行动都是义务）更强，会排除超义务行动，仅作对照保留；旧的 `doesOnlyObligatory_implies_morallyPerfect` 已随旧的逐行动定义一起删除。
 
 `QF_rich` 是二世界全通 S5 模型：道义关系是二世界循环（序列、非自反），唯一行动处处执行，因而 `MorallyPerfect` 处处成立；`QF_rich_not_deonticReflexive` 证明道义关系不必自反。`QF_notMoral` 则在世界 `false` 执行该行动、而其唯一道义替代世界 `true` 不执行该行动，所以该行动被禁止，`MorallyPerfect` 为假。这两个模型说明定义有实质约束，而不是“只要没有行动就自动完美”的纯空真。
 
-道德完美的范围仍是有限的：这个定义只分析行动与道义地位，不分析欲望、品格、动机、道德价值或“道德上不可超越的能动性”（SEP “Perfect Goodness” 把这些列为 perfect goodness 的实质内容）。`DoesOnlyPermitted` 单独对不行动者是空真的；但两个合取项并不因此自动成立：在序列道义帧中，如果某项义务未被履行，`DoesAllObligations` 会失败。本项目没有把“有行动”或“有能动性”加进 `MorallyPerfect` 的定义，因为那会把“上帝没有创造/没有行动”的世界排除掉，而这不是这里要做的神学承诺。作为可选的加强，`MoralIntegrity` 另外要求对象存在且至少执行一个行动（`MoralIntegrity = Exists ∧ (∃a, Does) ∧ MorallyPerfect`），并证明它蕴含 `MorallyPerfect`；它不被 `AttributeEntailment` 或 S5 迁移结果使用。还有两点需明说：其一，把道义算子应用于上帝，等于假设上帝受道德义务约束；这在完美存在神学中本身有争议（SEP “Perfect Goodness” §6）。其二，定义只处理已执行行动，不处理“省略/不行动”的义务，也不要求义务可履行（ought-implies-can）；这些是模型边界，不是 Lean 错误。这里的 `MorallyPerfect` 应读作**行动—道义层面的最小必要重建**，不是对全善的完整分析。
+道德完美的范围仍是有限的：这个定义只分析行动与道义地位，不分析欲望、品格、动机、道德价值或“道德上不可超越的能动性”（SEP “Perfect Goodness” 把这些列为 perfect goodness 的实质内容）。它不要求每项行动义务都可被主体完成（ought-implies-can）；非行动义务只有列入 `Assigned` 才被检查；在序列道义帧中，行动公式义务未履行会使 `MorallyPerfect` 失败，但一个不行动者仍可能空真地满足所有公式与指派义务（`DoesOnlyPermitted` 本身也是空真的）。本项目没有把“有行动”或“有能动性”加进 `MorallyPerfect` 的定义，因为那会把“上帝没有创造/没有行动”的世界排除掉，而这不是这里要做的神学承诺。作为可选的加强，`MoralIntegrity` 另外要求对象存在且至少执行一个行动（`MoralIntegrity = Exists ∧ (∃a, Does) ∧ MorallyPerfect`），并证明它蕴含 `MorallyPerfect`；它不被 `AttributeEntailment` 或 S5 迁移结果使用。还有两点需明说：其一，把道义算子应用于上帝，等于假设上帝受道德义务约束；这在完美存在神学中本身有争议（SEP “Perfect Goodness” §6）。其二，指派的命题义务可以表达不作为。
+定义没有额外要求每项指定的义务都在主体的能力范围内（ought-implies-can）。这里的 `MorallyPerfect` 应读作**行动—道义层面的最小必要重建**，不是对全善的完整分析。
 
 **与主论证的衔接。** `RichAttributes.Frame` 保留原始 `MaxExc` 和原始 `Omnipotent`，新增 `knows`、`deon`、`Action`、`Does`。`AttributeEntailment` 仍是一向假设：
 
@@ -603,7 +650,9 @@ I_Omnipotent x := ∀ P, Possible P → CanGuarantee x P
 * `I_Omnipotent_imp_Omnipotent`：保证读法强于 `Omnipotent`；
 * `boolModel`（`Being := Unit`、`Core := Unit`、`Choice := Bool`、`Compat := True`、`CanStrongCore := True`、`alwaysRight c s := s = true`）满足 `Omnipotent ()`、`Possible alwaysRight`、`¬ CanGuarantee () alwaysRight`、`¬ I_Omnipotent ()`；`boolModel_omnipotent_and_not_I_Omnipotent` 记录这四项；`omnipotent_not_imp_I_Omnipotent` 给出反例，即 `Omnipotent` 不蕴含 `I_Omnipotent`。
 
-这就是自由意志辩护所需的“可能但不可保证”结构：`Choice := true` 是“自由受造者总是做对”的可能选择，但上帝不能选一个核心保证所有相容选择都如此。**这不是全能的完整分析**：`Core` / `Choice` / `CanStrongCore` 是模型参数，没有时间、历史 / 初始片段、反事实依赖、TWD 或与 `MorallyPerfect` 的连接；`CanGuarantee` 也不是“弱现实化”的同义词。它不把 I-omnipotence 当作 Plantinga 的定义；Plantinga 在回应 Basingers 时明确拒绝 I-omnipotence（自由受造者的自由选择可能但不在上帝单方面能力之内，Plantinga 1981, p. 25）。Wierenga 式带历史参数的最大力量是另一条未形式化的路线，详见 `OMNIPOTENCE.md`。主线的 `RichAttributes.Omnipotent` 仍是原始谓词；本模型不替换它，也不把 `CanGuarantee` 当作 `Omnipotent` 的定义。
+这就是自由意志辩护所需的“可能但不可保证”结构：`Choice := true` 是“自由受造者总是做对”的可能选择，但上帝不能选一个核心保证所有相容选择都如此。**这不是全能的完整分析**：`Core` / `Choice` / `CanStrongCore` 是模型参数，没有时间、历史 / 初始片段或 TWD；反事实回应和与 `MorallyPerfect` 的联合模型见 `DivinePower.lean`；`CanGuarantee` 也不是“弱现实化”的同义词。它不把 I-omnipotence 当作 Plantinga 的定义；Plantinga 在回应 Basingers 时明确拒绝 I-omnipotence（自由受造者的自由选择可能但不在上帝单方面能力之内，Plantinga 1981, p. 25）。Wierenga 式带历史参数的最大力量是另一条未形式化的路线，详见 `OMNIPOTENCE.md`。主线的 `RichAttributes.Omnipotent` 仍是原始谓词；本模型不替换它，也不把 `CanGuarantee` 当作 `Omnipotent` 的定义。
+
+**联合模型：把全能参数接回同一组世界。** `DivinePower.lean` 在 `CoreChoiceModel` 的世界上构造 `AttributeData`，用世界依赖的能力关系解释 `AttributeData.frame.Omnipotent`，同时保留全知与道德完美。`S5_possibleGreat_to_joint_attributes` 证明：S5 + 严肃现实论 + 属性蕴含下，`PossibleGreat` 的同一个见证者在每个可及世界都存在、全知、道德完美且具有（该世界的）全能；`joint_model` 汇总假设与结论的联合一致性。`Example` 是一个两主体、两干预、四世界的具体模型：`limited_not_omnipotent`、`limited_misses_duty` 与 `separation` 显示有限能力者会漏掉义务，并区分“弱现实化”“可保证”与“可能”；`possible_iff_diamond` 把 `CoreChoiceModel.Possible` 与联合帧的 `◇` 对齐。这不改变主线：`AttributeEntailment` 中的 `Omnipotent` 仍是原始参数，`DivinePower` 是把它实例化的独立语义层。
 
 **对象语言与审计。** 对象语言仍只有一个“卓越”谓词；本层只是语义层的富解释，不是新的 Hilbert 语法。`Audit.lean` 覆盖了上述定义与结果：纯语义引理（如 `omniscient_knows_iff_true`、`omniscient_cell_eq`、`obligatory_imp_permitted`、`S5_PossibleGreat_imp_actualAttributes`）不依赖公理；`QF_rich_*` 的模型事实视具体定理而定：部分不依赖公理，部分依赖 `propext` 或 `propext, Quot.sound`；`S4_bare_MOA_invalid` 依赖 `propext, Quot.sound`。全能的纯语义引理不依赖公理；`boolModel_not_canGuaranteeAlwaysRight`、`boolModel_not_I_Omnipotent`、`boolModel_omnipotent_and_not_I_Omnipotent` 与 `omnipotent_not_imp_I_Omnipotent` 依赖 `propext`，其余 `boolModel` 事实不依赖公理。没有 `sorry`/`admit`，没有自定义公理。具体输出以 `Verify.ps1` 的生成结果为准（§8.2）。
 
@@ -782,7 +831,7 @@ Lean 证明的定理形式是：
 - “所有可能世界”的另一种读法：含实际世界、或全局全称模态；本工程采用可及世界读法（§1.4）；`ActualInclusive` 只是局部诊断（附录 A），不是完整替代语义；
 - 独立的 actuality 算子、实际世界常元、限定摹状词、专名、等号、函数符号、多元谓词；
 - “上帝”的位格、唯一性、行动、位格同一性等；
-- 全能的完整哲学分析（时间、历史、反事实依赖、TWD、与道德完美关系等），以及对象语言中的三个谓词符号；全知与道德完美已有最小语义分析（§4.9），全能的选定核心 / 自由选择模型也已实现，但均非完整哲学分析；
+- 全能的完整哲学分析（时间、历史、TWD、道德上不可超越的能动性等），以及对象语言中的三个谓词符号；全知与道德完美已有最小语义分析（§4.9；道德完美只覆盖布尔行动公式与显式指派义务，未指派的非行动义务不在检查范围内），全能的选定核心 / 自由选择模型也已实现，但均非完整哲学分析；
 - Plantinga 的整个形而上学、自由意志辩护、恶的问题、其他本体论论证。
 
 这些缺口的完整清单与后续阶段见 §7.4。
@@ -838,9 +887,9 @@ lake build
 .\verify.cmd
 ```
 
-工程使用 Lean 4.36.0，`lean-toolchain` 固定为 `leanprover/lean4:v4.36.0`。形式化模块不导入 Mathlib 或任何第三方库；但 `lakefile.toml` 现已固定 Mathlib v4.36.0 依赖，并通过 `.lake/packages` 复用 `E:\lean` 的现有源码/构建产物，因此构建依赖该本地包存在，不需要重新下载。若删除该 require，形式化模块本身仍可只用核心库构建。
+工程使用 Lean 4.36.0，`lean-toolchain` 固定为 `leanprover/lean4:v4.36.0`。工程只使用 Lean 核心库与 `Init`；`lakefile.toml` 和 `lake-manifest.json` 不含任何外部包，因此全新克隆只需 Lean 工具链本身，不需要预置或下载 Mathlib。
 
-当前 `lake build` 成功构建 74 个 job。
+当前 `lake build` 成功构建 82 个 job；`Audit.lean` 包含 299 条 `#print axioms` 检查。
 
 ### 8.2 审计
 
@@ -860,9 +909,11 @@ propext, Classical.choice, Quot.sound
 
 `Audit.lean` 还覆盖属性层的两个简单读法：双条件变体的 `maxGreat_iff_boxes`、`greatExists_iff_attributes`、`actualExcellent_iff_attributes`、`S5_PossibleGreat_imp_GreatExists`、`S5_PossibleGreat_imp_ActualExcellent`、`S4_bare_MOA_invalid`、`S5_without_serious_actualism_invalid`、`ofQFrame_*` 迁移引理，以及 `FirstOrder/Perfections.lean` 的 `S5_rich_actualist_argument_valid` 等；单向变体的 `AttributeEntailment`、`S5_PossibleGreat_imp_actualAttributes`、`S5_PossibleGreat_imp_boxAttributes`、`S4_bare_MOA_invalid`、`S5_without_serious_actualism_invalid` 及 `QF_attrs`/`QF_iffAttrs` 的模型事实。展开引理、迁移后的 S5 正结果和 `QF_attrs` 的模型事实不依赖任何公理；`QF_iffAttrs` 的模型事实只依赖 `propext`；其余只依赖标准公理。
 
-`Audit.lean` 也覆盖富语义层 `RichAttributes`：`omniscient_knows_iff_true`、`omniscient_cell_subset`、`omniscient_cell_eq`、`obligatory_imp_permitted`、`doesOnlyObligatory_implies_morallyPerfect`、`morallyPerfect_no_forbidden_action`、`moralIntegrity_imp_morallyPerfect`、`morallyPerfect_of_does_everything`、`S5_PossibleGreat_imp_actualAttributes`、`S5_PossibleGreat_imp_boxAttributes`、`S5_PossibleGreat_imp_actualAttributes_of_equiv`、`S4_bare_MOA_invalid`，以及 `QF_rich`/`QF_notOmni`/`QF_notMoral` 的模型事实。纯语义引理与 S5 迁移结果不依赖公理；`QF_rich_*`、`QF_notMoral_*` 依赖 `propext` 或 `propext, Quot.sound`；`S4_bare_MOA_invalid` 依赖 `propext, Quot.sound`；完整结果以 `Audit.lean` 输出为准。
+`Audit.lean` 也覆盖富语义层 `RichAttributes`：`omniscient_knows_iff_true`、`omniscient_cell_subset`、`omniscient_cell_eq`、`obligatory_imp_permitted`、`morallyPerfect_iff_fulfilsObligations`、`morallyPerfect_no_forbidden_action`、`morallyPerfect_actions_permitted`、`moralIntegrity_imp_morallyPerfect`、`morallyPerfect_of_constant_action_profile`、`morallyPerfect_of_does_everything`、`S5_PossibleGreat_imp_actualAttributes`、`S5_PossibleGreat_imp_boxAttributes`、`S5_PossibleGreat_imp_actualAttributes_of_equiv`、`S4_bare_MOA_invalid`，以及 `QF_rich`/`QF_notOmni`/`QF_notMoral` 的模型事实。纯语义引理与 S5 迁移结果不依赖公理；`QF_rich_*`、`QF_notMoral_*` 依赖 `propext` 或 `propext, Quot.sound`；`S4_bare_MOA_invalid` 依赖 `propext, Quot.sound`；完整结果以 `Audit.lean` 输出为准。
 
 `Audit.lean` 还覆盖全能选定的核心 / 自由选择模型：`CoreChoiceModel.possible_iff_exists_world`、`canGuarantee_imp_possible`、`canGuarantee_of_possible_of_choice_independent`、`not_canGuarantee_of_bad_choices`、`not_I_Omnipotent_of_bad_choices`、`I_Omnipotent_imp_Omnipotent`，以及 `boolModel_omnipotent`、`boolModel_possibleAlwaysRight`、`boolModel_not_canGuaranteeAlwaysRight`、`boolModel_not_I_Omnipotent`、`boolModel_omnipotent_and_not_I_Omnipotent`、`omnipotent_not_imp_I_Omnipotent`。纯语义引理与 `boolModel_omnipotent`、`boolModel_possibleAlwaysRight` 等不依赖公理；`boolModel_not_canGuaranteeAlwaysRight`、`boolModel_not_I_Omnipotent`、`boolModel_omnipotent_and_not_I_Omnipotent`、`omnipotent_not_imp_I_Omnipotent` 依赖 `propext`。
+
+`Audit.lean` 还覆盖本轮新增的边界测试与联合模型：`DisjunctiveDuty.missed_disjunctive_duty`、`DutyClosure.closure_catches_conjunctive_prohibition`、`DutyClosure.not_morallyPerfect`、`TextualGreatness.possibleGreat_to_actualExcellence`、`TextualGreatness.possibleGreat_to_necessaryExcellence`、`TextualGreatness.primitiveGreat_countermodel`、`TextualGreatness.necessary_attributes_of_box_entailment`，以及 `DivinePower` 的 `CoreChoiceModel.omnipotent_iff_guarantees_cores`、`guarantee_implies_weak`、`weak_implies_possible`、`weak_world_iff`、`S5_possibleGreat_to_joint_attributes`、`Example.joint_model`、`possible_iff_diamond`、`Example.separation`、`Example.limited_not_omnipotent`、`Example.limited_misses_duty`。这些结果只依赖标准公理或不依赖公理；具体输出以 `Audit.lean` 为准。
 
 `Audit.lean` 也覆盖第三部分的主要扩张定理：`not_valid_S42_MOA`、`not_valid_S42_MOABox`、`not_valid_GL_MOABox`、`valid_K45_MOABox`、`S42_asymmetry` 等；归约定理 `s42_symmetric_is_s5`、`k45_reflexive_is_s5` 不依赖任何公理。
 
@@ -873,7 +924,7 @@ propext, Classical.choice, Quot.sound
 - 非空洞性：`F_top_frameClass`、`F_top_extFrameClass`、`F_gl_GLFrame`、`S5_premises_satisfiable`、`QTop_frameClass`、`QTop_seriousActualism`、`QTop_possibleGreat`、`QTop_greatExists`、`QTop_boxGreatExists`、`S5_firstOrder_assumptions_consistent`、`QVary_frameClass`、`QVary_not_constantDomain`、`QVary_seriousActualism`、`QVary_possibleGreat`、`QVary_greatExists`、`QVary_actualExcellent`、`QVary_boxGreatExists`、`S5_varyingDomain_assumptions_consistent`；
 - actual-inclusive 读法（附录 A，非主线）：`maxGreatIncl_iff_maxGreat_of_refl`、`greatExistsIncl_iff_greatExists_of_refl`、`possibleGreatIncl_iff_possibleGreat_of_accessible_refl`、`S5_PossibleGreatIncl_imp_GreatExistsIncl`、`S5_PossibleGreatIncl_imp_ActualExcellent`、`KB4_PossibleGreatIncl_imp_GreatExistsIncl`、`KB4_PossibleGreatIncl_imp_ActualExcellent`、`KB_PossibleGreatIncl_imp_ActualExcellent`、`QF_k5_BoxGreatExists`、`QF_k5_actualInclusive_possibleGreat`、`QF_k5_actualInclusive_not_greatExists`、`QF_k5_actualInclusive_not_actualExcellent`、`QF_k5_actualInclusive_boxGreatExists`、`QF_k5_underlying_K45`、`QF_k5_underlying_KD5`、`K5_actualInclusive_greatExists_invalid`、`KD45_actualInclusive_greatExists_invalid`、`K5_actualInclusive_actualExcellent_invalid`、`KD45_actualInclusive_actualExcellent_invalid`、`QF_dead_GreatExistsIncl`、`QF_dead_not_PossibleGreatIncl`、`greatExistsIncl_not_imp_possibleGreatIncl`。
 - 属性单向读法：`AttributeEntailment`、`S5_PossibleGreat_imp_actualAttributes`、`S5_PossibleGreat_imp_boxAttributes`、`S4_bare_MOA_invalid`、`S5_without_serious_actualism_invalid`、`QF_attrs_possibleAttributes`、`QF_attrs_not_PossibleGreat`、`possibleAttributes_not_possibleGreat_under_entailment`、`QF_iffAttrs_attributeEquivalence`、`QF_iffAttrs_possibleAttributes`、`QF_iffAttrs_ActualExcellent`、`QF_iffAttrs_not_PossibleGreat`。
-- 属性富语义：`omniscient_knows_iff_true`、`omniscient_cell_subset`、`omniscient_cell_eq`、`omniscient_of_knows_all_true`、`obligatory_imp_permitted`、`doesOnlyObligatory_implies_morallyPerfect`、`morallyPerfect_no_forbidden_action`、`moralIntegrity_imp_morallyPerfect`、`morallyPerfect_of_does_everything`、`S5_PossibleGreat_imp_actualAttributes`、`S5_PossibleGreat_imp_boxAttributes`、`S5_PossibleGreat_imp_actualAttributes_of_equiv`、`S4_bare_MOA_invalid`、`QF_rich_S5`、`QF_rich_omniscient`、`QF_rich_morallyPerfect`、`QF_rich_moralIntegrity`、`QF_rich_not_deonticReflexive`、`QF_rich_possibleGreat`、`QF_rich_actualAttributes`、`S5_rich_assumptions_consistent`、`QF_notOmni_not_omniscient`、`QF_notOmni_not_attributeEntailment`、`QF_notMoral_not_morallyPerfect`、`QF_notMoral_attributeEntailment_fails`。
+- 属性富语义：`omniscient_knows_iff_true`、`omniscient_cell_subset`、`omniscient_cell_eq`、`omniscient_of_knows_all_true`、`obligatory_imp_permitted`、`morallyPerfect_iff_fulfilsObligations`、`morallyPerfect_no_forbidden_action`、`morallyPerfect_actions_permitted`、`moralIntegrity_imp_morallyPerfect`、`morallyPerfect_of_constant_action_profile`、`morallyPerfect_of_does_everything`、`S5_PossibleGreat_imp_actualAttributes`、`S5_PossibleGreat_imp_boxAttributes`、`S5_PossibleGreat_imp_actualAttributes_of_equiv`、`S4_bare_MOA_invalid`、`QF_rich_S5`、`QF_rich_omniscient`、`QF_rich_morallyPerfect`、`QF_rich_moralIntegrity`、`QF_rich_not_deonticReflexive`、`QF_rich_possibleGreat`、`QF_rich_actualAttributes`、`S5_rich_assumptions_consistent`、`QF_notOmni_not_omniscient`、`QF_notOmni_not_attributeEntailment`、`QF_notMoral_not_morallyPerfect`、`QF_notMoral_attributeEntailment_fails`、`DutyClosure.closure_catches_conjunctive_prohibition`、`DutyClosure.not_morallyPerfect`。
 
 其中多数一阶层等价/冗余定理不依赖公理；`F_gl_GLFrame` 只依赖 `propext`；`QVary_*` 只依赖 `propext`。完整输出以 `Audit.lean` 为准。
 
@@ -1027,6 +1078,9 @@ omnipotent_not_imp_I_Omnipotent :
 | 属性文本近/单向读法 | `Modal/AttributeEntailment.lean` | `S5_PossibleGreat_imp_actualAttributes`, `S5_PossibleGreat_imp_boxAttributes`, `QF_attrs_not_PossibleGreat`, `QF_iffAttrs_not_PossibleGreat` |
 | 属性内部语义：全知与道德完美 | `Modal/RichAttributes.lean` | `omniscient_cell_eq`, `morallyPerfect_no_forbidden_action`, `S5_PossibleGreat_imp_actualAttributes`, `S5_rich_assumptions_consistent` |
 | 全能：核心 / 自由选择模型 | `Modal/Omnipotence.lean` | `CoreChoiceModel.Omnipotent`, `CanGuarantee`, `I_Omnipotent`, `boolModel_omnipotent_and_not_I_Omnipotent`, `omnipotent_not_imp_I_Omnipotent` |
+| 联合三属性模型 | `Modal/DivinePower.lean` | `S5_possibleGreat_to_joint_attributes`, `Example.joint_model`, `Example.separation`, `Example.limited_misses_duty` |
+| 道义闭合性测试 | `Modal/DisjunctiveDuty.lean`, `Modal/DutyClosure.lean` | `missed_disjunctive_duty`, `closure_catches_conjunctive_prohibition`, `not_morallyPerfect` |
+| 文本弱读法（原始伟大） | `Modal/TextualGreatness.lean` | `possibleGreat_to_necessaryExcellence`, `primitiveGreat_countermodel`, `necessary_attributes_of_box_entailment` |
 | 展开后的对象语言论证 | `FirstOrder/Perfections.lean` | `S5_rich_actualist_argument_valid`, `S5_rich_actualist_possibleGreat_imp_greatExists` |
 
 ---
@@ -1371,7 +1425,7 @@ extValid_iff_derivable : ExtValid S φ ↔ ExtDerivable S [] φ    -- 同上
 - `not_derivable_of_not_valid`：任何不有效的公式都不可证（也适用于 GL）；
 - `S42_MOA_not_derivable`、`S43_MOA_not_derivable`、`K43_MOA_not_derivable`、`GL_MOA_not_derivable` 等：MOA 在这些系统中不可证。
 
-验证状态：加入 `Nonvacuity.lean`、`ActualInclusive.lean`、`AttributeEntailment.lean`、`RichAttributes.lean` 与 `Omnipotence.lean` 后，当前完整构建为 **74 jobs**；`.\verify.cmd` 通过；无 `sorry`/`admit`；审计只出现 Lean 标准公理 `propext`、`Classical.choice`、`Quot.sound`。
+验证状态：当前完整构建为 **82 jobs**（含 `DivinePower.lean`、`DisjunctiveDuty.lean`、`DutyClosure.lean`、`TextualGreatness.lean`）；`.\verify.cmd` 通过；无 `sorry`/`admit`；审计只出现 Lean 标准公理 `propext`、`Classical.choice`、`Quot.sound`。
 
 ### 10.5 边界
 

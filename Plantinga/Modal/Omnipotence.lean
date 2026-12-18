@@ -63,8 +63,8 @@ model is a complete analysis of omnipotence.  The main S5 theorem remains
 parametric in `Omnipotent`; see `RichAttributes.S5_PossibleGreat_*
 imp_actualAttributes`.
 
-The model is non-temporal and does not formalize histories or counterfactual
-dependence; those remain documented boundaries in `OMNIPOTENCE.md`.
+The base model is non-temporal. `DivinePower.lean` extends it with
+centered counterfactual responses and a joint three-attribute S5 model.
 -/
 
 namespace Plantinga.Modal.Omnipotence

@@ -12,6 +12,10 @@ import Plantinga.Modal.Perfections
 import Plantinga.Modal.AttributeEntailment
 import Plantinga.Modal.RichAttributes
 import Plantinga.Modal.Omnipotence
+import Plantinga.Modal.DivinePower
+import Plantinga.Modal.DisjunctiveDuty
+import Plantinga.Modal.DutyClosure
+import Plantinga.Modal.TextualGreatness
 import Plantinga.Modal.Hilbert
 import Plantinga.Modal.Completeness
 import Plantinga.FirstOrder.Bridge
@@ -29,9 +33,8 @@ import Plantinga.Modal.Nonvacuity
 # Plantinga's Modal Ontological Argument in Lean 4
 
 This project is a self-contained formalization of Alvin Plantinga's
-S5 modal ontological argument.  The proof development itself uses only
-Lean's core library; the Lake project also pins Mathlib for future
-extensions, but no module of the formalization imports it.
+S5 modal ontological argument.  It uses only Lean's core library and
+`Init`; the Lake manifest has no external package dependencies.
 
 The main entry points are:
 
@@ -63,6 +66,12 @@ The main entry points are:
   `boolModel_omnipotent_and_not_I_Omnipotent` and non-implication
   `omnipotent_not_imp_I_Omnipotent`; `Omnipotent` remains a primitive
   parameter in the main S5 transfer and this module is an optional model;
+* `Plantinga.Modal.DivinePower` instantiates that parameter in a joint S5
+  model and proves the counterfactual feasibility criterion for worlds.
+* `Plantinga.Modal.TextualGreatness` proves the weak GF&E reading with
+  primitive greatness and its countermodel.  `Plantinga.Modal.DisjunctiveDuty`
+  tests a missed disjunctive duty; `Plantinga.Modal.DutyClosure` tests a
+  forbidden conjunction whose individual actions are each permitted.
 * `Plantinga.FirstOrder.Perfections`: the object-language argument under
   that rich interpretation of the single excellence predicate;
 * `Plantinga.Modal.DeepQuantified`: a deep object-language embedding

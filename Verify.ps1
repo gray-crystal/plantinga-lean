@@ -9,6 +9,7 @@
 # (3) reports any occurrence of `sorry` or `admit` in the Lean sources.
 
 $ErrorActionPreference = "Stop"
+Set-Location -LiteralPath $PSScriptRoot
 
 Write-Host "== lake build =="
 lake build
@@ -16,14 +17,31 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 Write-Host ""
 Write-Host "== axiom audit =="
-lake env lean Audit.lean
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+$auditLines = @(lake env lean Audit.lean)
+$auditExit = $LASTEXITCODE
+$auditLines | ForEach-Object { Write-Host $_ }
+if ($auditExit -ne 0) { exit $auditExit }
+
+$approved = @('propext', 'Classical.choice', 'Quot.sound')
+$expected = @(Select-String -LiteralPath 'Audit.lean' -Pattern '^\s*#print\s+axioms\s+').Count
+$pattern = "(?m)^'[^'\n]+' (?:does not depend on any axioms|depends on axioms:\s*\[([^\]]*)\])\s*$"
+$entries = [regex]::Matches(($auditLines -join [Environment]::NewLine), $pattern)
+if ($expected -eq 0 -or $entries.Count -ne $expected) {
+  throw "Read $($entries.Count) axiom reports for $expected audit commands."
+}
+foreach ($entry in $entries) {
+  if ($entry.Groups[1].Success) {
+    foreach ($name in ($entry.Groups[1].Value -split ',')) {
+      if ($approved -cnotcontains $name.Trim()) { throw "Unexpected axiom in $($entry.Value)" }
+    }
+  }
+}
 
 Write-Host ""
 Write-Host "== scan for sorry/admit =="
-$hits = Get-ChildItem -Recurse -Filter "*.lean" |
-  Where-Object { $_.FullName -notmatch "\\.lake\\" } |
-  Select-String -Pattern "\b(sorry|admit)\b"
+$sources = @(Get-ChildItem -LiteralPath $PSScriptRoot -File -Filter "*.lean") +
+  @(Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'Plantinga') -File -Recurse -Filter "*.lean")
+$hits = $sources | Select-String -Pattern "\b(sorry|admit)\b"
 if ($hits) {
   $hits | ForEach-Object { Write-Host "$($_.Path):$($_.LineNumber): $($_.Line.Trim())" }
   Write-Host "Found sorry/admit; please inspect."
@@ -113,8 +131,10 @@ open Plantinga.Modal.Ext
 #check Plantinga.Modal.RichAttributes.omniscient_knows_iff_true
 #check Plantinga.Modal.RichAttributes.omniscient_cell_eq
 #check Plantinga.Modal.RichAttributes.morallyPerfect_no_forbidden_action
+#check Plantinga.Modal.RichAttributes.morallyPerfect_actions_permitted
 #check Plantinga.Modal.RichAttributes.moralIntegrity_imp_morallyPerfect
-#check Plantinga.Modal.RichAttributes.doesOnlyObligatory_implies_morallyPerfect
+#check Plantinga.Modal.RichAttributes.morallyPerfect_iff_fulfilsObligations
+#check Plantinga.Modal.RichAttributes.morallyPerfect_of_constant_action_profile
 #check Plantinga.Modal.RichAttributes.S5_PossibleGreat_imp_actualAttributes
 #check Plantinga.Modal.RichAttributes.S5_PossibleGreat_imp_boxAttributes
 #check Plantinga.Modal.RichAttributes.S5_rich_assumptions_consistent
@@ -133,9 +153,33 @@ open Plantinga.Modal.Ext
 #check Plantinga.Modal.Omnipotence.CoreChoiceModel.I_Omnipotent_imp_Omnipotent
 #check Plantinga.Modal.Omnipotence.boolModel_omnipotent_and_not_I_Omnipotent
 #check Plantinga.Modal.Omnipotence.omnipotent_not_imp_I_Omnipotent
+#check Plantinga.Modal.TextualGreatness.possibleGreat_to_actualExcellence
+#check Plantinga.Modal.TextualGreatness.possibleGreat_to_necessaryExcellence
+#check Plantinga.Modal.TextualGreatness.primitiveGreat_countermodel
+#check Plantinga.Modal.TextualGreatness.necessary_attributes_of_box_entailment
+#check Plantinga.Modal.RichAttributes.does_single_obligation
+#check Plantinga.Modal.RichAttributes.DisjunctiveDuty.missed_disjunctive_duty
+#check Plantinga.Modal.RichAttributes.DutyClosure.closure_catches_conjunctive_prohibition
+#check Plantinga.Modal.RichAttributes.DutyClosure.not_morallyPerfect
+#check Plantinga.Modal.Omnipotence.CoreChoiceModel.omnipotent_iff_guarantees_cores
+#check Plantinga.Modal.Omnipotence.CoreChoiceModel.guarantee_implies_weak
+#check Plantinga.Modal.Omnipotence.CoreChoiceModel.weak_implies_possible
+#check Plantinga.Modal.Omnipotence.CoreChoiceModel.weak_world_iff
+#check Plantinga.Modal.Omnipotence.S5_possibleGreat_to_joint_attributes
+#check Plantinga.Modal.Omnipotence.Example.joint_model
+#check Plantinga.Modal.Omnipotence.possible_iff_diamond
+#check Plantinga.Modal.Omnipotence.Example.separation
+#check Plantinga.Modal.Omnipotence.Example.limited_not_omnipotent
+#check Plantinga.Modal.Omnipotence.Example.limited_misses_duty
+#check Plantinga.Modal.RichAttributes.omniscient_iff_content
 '@
-$checkPath = Join-Path (Get-Location) ".theorem_check.lean"
-$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-[System.IO.File]::WriteAllText($checkPath, $check, $utf8NoBom)
-lake env lean $checkPath
-Remove-Item $checkPath -ErrorAction SilentlyContinue
+$checkPath = Join-Path ([IO.Path]::GetTempPath()) ("plantinga-check-" + [Guid]::NewGuid() + ".lean")
+try {
+  $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+  [IO.File]::WriteAllText($checkPath, $check, $utf8NoBom)
+  lake env lean $checkPath
+  $checkExit = $LASTEXITCODE
+} finally {
+  Remove-Item -LiteralPath $checkPath -ErrorAction SilentlyContinue
+}
+exit $checkExit

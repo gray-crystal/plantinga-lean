@@ -334,6 +334,6 @@ lake build
 .\verify.cmd
 ```
 
-- `lake build`：**74 jobs**（当前完整构建；加入 `Nonvacuity.lean` 时为 66，随后加入 `ActualInclusive.lean`、`AttributeEntailment.lean`、`RichAttributes.lean` 与 `Omnipotence.lean`），成功；
+- `lake build`：**82 jobs**（当前完整构建；加入 `Nonvacuity.lean` 时为 66，随后加入 `ActualInclusive.lean`、`AttributeEntailment.lean`、`RichAttributes.lean`、`Omnipotence.lean` 以及联合模型、析取/合取道义反例和弱文本版本），成功；
 - `.\verify.cmd`：通过；无 `sorry`/`admit`；
 - 审计：新增定理只依赖 `propext`、`Classical.choice`、`Quot.sound`。
